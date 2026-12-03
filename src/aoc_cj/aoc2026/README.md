@@ -4,7 +4,7 @@
 | :-: | ----------------------------------------------------------- | :----: | :----: | :----------------: |
 | 01  | [Dusty Shed](https://adventofcode.com/2026/day/1)           | :star: | :star: | :white_check_mark: |
 | 02  | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | :star: | :star: | :white_check_mark: |
-| 03  | [?](https://adventofcode.com/2026/day/3)                    |  :x:   |  :x:   |        :x:         |
+| 03  | [Foggy Forest](https://adventofcode.com/2026/day/3)         | :star: | :star: | :white_check_mark: |
 | 04  | [?](https://adventofcode.com/2026/day/4)                    |  :x:   |  :x:   |        :x:         |
 | 05  | [?](https://adventofcode.com/2026/day/5)                    |  :x:   |  :x:   |        :x:         |
 | 06  | [?](https://adventofcode.com/2026/day/6)                    |  :x:   |  :x:   |        :x:         |
@@ -19,6 +19,7 @@
 
 ```text
 Day   -Part 1-   -Part 2-
+  3   00:12:36   00:24:27
   2   00:11:11   00:24:48
   1   09:49:26   09:51:12
 ```
