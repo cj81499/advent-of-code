@@ -1,51 +1,35 @@
-import itertools
+import more_itertools
 
 COLORS = "roygbv"
 
 
-def match(barcode: str, instructions: tuple[str, ...]) -> bool:
-    for i, c in enumerate(barcode):
-        if c != "?":
-            if c != instructions[i % len(instructions)]:
-                return False
-    return True
-
-
 def part_1(txt: str) -> int:
-    res = 0
-    for barcode in txt.splitlines():
-        val = get_min_instructions(barcode)
-        res += val
-    return res
-
-
-def get_min_instructions(barcode: str) -> int:
-    for length in range(1, len(barcode)):
-        for instructions in itertools.product(*itertools.repeat(COLORS, length)):
-            m = match(barcode, instructions)
-            if m:
-                return len(instructions)
-    return len(barcode)
+    return sum(get_min_instructions(barcode) for barcode in txt.splitlines())
 
 
 def part_2(txt: str) -> int:
-    barcode = txt.replace("\n", "")
-    for l in range(1, len(txt)):
-        if build_l(barcode, l):
-            return l
-    return len(txt)
+    return get_min_instructions(txt.replace("\n", ""))
 
 
-def build_l(barcode: str, l: int) -> str | None:
-    instructions = ["?"] * l
-    for i, c in enumerate(barcode):
-        if c != "?":
+def get_min_instructions(barcode: str) -> int:
+    max_l = len(barcode) + 1
+    return more_itertools.first(l for l in range(1, max_l) if can_generate_instructions_of_length(barcode, l))
+
+
+def can_generate_instructions_of_length(barcode: str, length: int) -> bool:
+    instructions = ["?"] * length
+    for i, ch in enumerate(barcode):
+        # if the character within the barcode can be anything, we don't need to check anything else
+        if ch != "?":
             idx = i % len(instructions)
+            # if the instruction is unset, set it to the required character
             if instructions[idx] == "?":
-                instructions[idx] = c
-            if instructions[idx] != c:
-                return None
-    return "".join(instructions)
+                instructions[idx] = ch
+            # if the instruction doesn't match the character, we failed to generate instructions
+            if instructions[idx] != ch:
+                return False
+    # we made it all the way through the barcode without failing!
+    return True
 
 
 if __name__ == "__main__":
