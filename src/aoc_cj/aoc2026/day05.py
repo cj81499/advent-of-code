@@ -1,4 +1,4 @@
-import itertools
+from collections.abc import Generator
 
 
 def press(value: int, button: str) -> int:
@@ -8,45 +8,44 @@ def press(value: int, button: str) -> int:
 
     if middle == "oct":
         return int(format(value, "o"))
-    elif middle == "bksp":
+    if middle == "bksp":
         return value // 10
-    elif middle.startswith("*"):
+    if middle.startswith("*"):
         return value * int(middle[1:])
-    elif middle.startswith("/"):
+    if middle.startswith("/"):
         return value // int(middle[1:])
-    elif middle[1:3] == "->":
+    if middle[1:3] == "->":
         return int(str(value).replace(middle[0], middle[3]))
-    elif len(middle) == 1:
+    if len(middle) == 1:
         return value * 10 + int(middle)
 
     assert False, f"unhandled {middle=}"
 
 
-def part_1(txt: str) -> int:
+def explore(seen: set[int], buttons: list[str]) -> Generator[int]:
+    for display in seen:
+        for button in buttons:
+            yield press(display, button)
 
+
+def part_1(txt: str) -> int:
     buttons = txt.split(" ")
     seen = {0}
-    for button_presses in itertools.product(*itertools.repeat(buttons, 3)):
-        d = 0
-        for button in button_presses:
-            d = press(d, button)
-            seen.add(d)
+    for _ in range(3):  # stop after 3 button presses
+        new = set(explore(seen, buttons))
+        seen |= new
     return sum(seen)
 
 
 def part_2(txt: str) -> int:
     buttons = txt.split(" ")
     seen = {0}
-    new = {0}
-    while new:
-        new_new = set[int]()
-        for display in new:
-            for b in buttons:
-                display_after_press = press(display, b)
-                if display_after_press <= 9999 and display_after_press not in seen:
-                    new_new.add(display_after_press)
-        new = new_new
+    growing = True
+    while growing:  # stop when the list of values we can reach stops growing
+        new = set(d for d in explore(seen, buttons) if d <= 9999)
+        prev_len = len(seen)
         seen |= new
+        growing = len(seen) > prev_len
     return sum(seen)
 
 
