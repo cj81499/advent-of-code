@@ -22,18 +22,25 @@ def parse(txt: str) -> Connections:
 
 
 def build_grid(connections: Connections) -> Mapping[Point, int]:
+    # algorithm idea:
+    # - start with a corner ("A" in the diagram). corners have only 2 edges
+    # - fill outwards from there
+    #
+    # ABDF
+    # BCEG
+    # DEG
+    # FG
     corner = mi.first(k for k, v in connections.items() if len(v) == 2)
     grid = {(0, 0): corner}
-    placed = {corner}
+    unplaced = set(connections) - {corner}
 
     def try_find_value_at_p(p: Point) -> int | None:
         x, y = p
         left = grid.get((x - 1, y))
         below = grid.get((x, y - 1))
         required_match = 1 if x == 0 or y == 0 else 2
-        for light, conns in connections.items():
-            if light in placed:
-                continue
+        for light in unplaced:
+            conns = connections[light]
             match = 0
             if left in conns:
                 match += 1
@@ -43,9 +50,6 @@ def build_grid(connections: Connections) -> Mapping[Point, int]:
                 return light
         return None
 
-    # A??    AB?    AB?    ABD
-    # ??? -> B?? -> BC? -> BCE
-    # ???    ???    ???    DEF
     for i in itertools.count():
         if len(grid) == len(connections):
             break
@@ -53,27 +57,20 @@ def build_grid(connections: Connections) -> Mapping[Point, int]:
             ((x, i - x) for x in range(1, i)),
             ((0, i), (i, 0)),
         )
+        # refactor idea: for each unplaced light, find all positions where it could be placed
+        # if a light has exactly one place where it could go, place it there
         for p in positions:
             val = try_find_value_at_p(p)
             if val is not None:
                 grid[p] = val
-                placed.add(val)
+                unplaced.remove(val)
     return grid
 
 
 def part_1(txt: str) -> int:
     connections = parse(txt)
     grid = build_grid(connections)
-
-    # max_n = max(n for n in grid.values())
-    # w = len(str(max_n))
     max_d = max(max(x, y) for x, y in grid)
-    # for y in range(max_d + 1):
-    #     for x in range(max_d + 1):
-    #         display = str(grid.get((x, y), "?")).rjust(w, "_")
-    #         print(display, end=" ")
-    #     print()
-
     middle = (max_d // 2, max_d // 2)
     return grid[middle]
 
