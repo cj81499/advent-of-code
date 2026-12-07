@@ -3,6 +3,8 @@ from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from typing import Literal, Self, assert_never
 
+import z3  # type: ignore[import-untyped]
+
 from aoc_cj import util
 
 type Point = tuple[int, int]
@@ -32,7 +34,6 @@ class LocationFinder:
                 first, _sep, second = description.partition(" from ")
                 x, y = util.ints(first)
                 location_instructions[name].add(("relative", (x, y), second))
-                # location_instructions[second].add(("relative", (-x, -y), name))
         return cls(location_instructions)
 
     def find(self, key: str) -> Point:
@@ -59,18 +60,48 @@ def part_1(txt: str) -> str:
     return f"{x},{y}"
 
 
-def part_2(txt: str) -> str:
-    raise NotImplementedError()
-    # NOTE: sometimes we need to solve "backwards". eg:
-    # we need to find position C. all we know about C is that A is between B and C.
-    # if we know where A and B are, we can find C.
-    # the "delta" between A and B must be the same as the "delta" between A and C.
-    # similar applies to "relative" location instructions
-    # NOTE: for part 1, we could solve by "working back" from SHOVEL.
-    # that doesn't seem to work here. Maybe we need to solve "forwards" (from
-    # what we know until X is solved), rather than trying to work backwards.
-    lf = LocationFinder.parse(txt)
-    x, y = lf.find("X")
+type Z3Point = tuple[z3.Real, z3.Real]  # type: ignore[no-any-unimported]
+
+
+def part_2(txt: str, *, pos_of: str = "X") -> str:
+    s = z3.Solver()
+    points: dict[str, Z3Point] = {}
+
+    def get_point(name: str) -> Z3Point:
+        return points.setdefault(name, (z3.Real(f"{name}_x"), z3.Real(f"{name}_y")))
+
+    for line in txt.splitlines():
+        name, _sep, description = line.partition(" is ")
+        point = get_point(name)
+        if description.startswith("at "):
+            x, y = util.ints(description.removeprefix("at "))
+            s.add(
+                point[0] == x,
+                point[1] == y,
+            )
+        elif description.startswith("between "):
+            first, _sep, second = description.removeprefix("between ").partition(" and ")
+            first_point = get_point(first)
+            second_point = get_point(second)
+            s.add(
+                second_point[0] - point[0] == point[0] - first_point[0],
+                second_point[1] - point[1] == point[1] - first_point[1],
+            )
+        else:
+            delta, _sep, other = description.partition(" from ")
+            dx, dy = util.ints(delta)
+            other_point = get_point(other)
+            s.add(
+                point[0] == other_point[0] + dx,
+                point[1] == other_point[1] + dy,
+            )
+
+    assert s.check() == z3.sat
+    model = s.model()
+
+    soln = get_point(pos_of)
+    x = model[soln[0]]
+    y = model[soln[1]]
     return f"{x},{y}"
 
 
