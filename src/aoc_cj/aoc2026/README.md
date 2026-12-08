@@ -6,7 +6,7 @@
 | 02  | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | :star: | :star: | :white_check_mark: |
 | 03  | [Foggy Forest](https://adventofcode.com/2026/day/3)         | :star: | :star: | :white_check_mark: |
 | 04  | [Perilous Pier](https://adventofcode.com/2026/day/4)        | :star: | :star: | :white_check_mark: |
-| 05  | [?](https://adventofcode.com/2026/day/5)                    |  :x:   |  :x:   |        :x:         |
+| 05  | [Rhythmic Factory](https://adventofcode.com/2026/day/5)     | :star: | :star: | :white_check_mark: |
 | 06  | [?](https://adventofcode.com/2026/day/6)                    |  :x:   |  :x:   |        :x:         |
 | 07  | [?](https://adventofcode.com/2026/day/7)                    |  :x:   |  :x:   |        :x:         |
 | 08  | [?](https://adventofcode.com/2026/day/8)                    |  :x:   |  :x:   |        :x:         |
@@ -19,6 +19,7 @@
 
 ```text
 Day   -Part 1-   -Part 2-
+  5   02:07:33   02:18:12
   4   00:31:21   00:37:45
   3   00:12:36   00:24:27
   2   00:11:11   00:24:48
