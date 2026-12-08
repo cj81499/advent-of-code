@@ -1,3 +1,6 @@
+import contextlib
+
+
 def part_1(txt: str) -> str:
     seed, start, length = txt.splitlines()
     seed = seed.removeprefix("Seed: ")
@@ -15,7 +18,30 @@ def part_1(txt: str) -> str:
 
 
 def part_2(txt: str) -> str:
-    raise NotImplementedError()
+    seed, start, length = txt.splitlines()
+    seed = seed.removeprefix("Seed: ")
+    start = int(start.removeprefix("Password start: "))
+    length = int(length.removeprefix("Password length: "))
+    start += 100000000000000
+
+    # goal: find character at start, start + 1, start + 2, ..., start + length
+    def char_at(idx: int) -> str:
+        with contextlib.suppress(IndexError):
+            return seed[idx]
+        total_length = len(seed)
+        chunk_size = 1
+        while total_length - 1 + chunk_size < idx:
+            total_length += chunk_size
+            chunk_size += 1
+        idx_within_chunk = idx - total_length
+
+        N = chunk_size - 1
+
+        return char_at(2 * N - idx_within_chunk)
+
+    chars = [char_at(n) for n in range(start - 1, start - 1 + length)]
+
+    return "".join(chars)
 
 
 if __name__ == "__main__":
