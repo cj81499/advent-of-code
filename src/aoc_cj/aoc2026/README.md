@@ -9,7 +9,7 @@
 | 05  | [Rhythmic Factory](https://adventofcode.com/2026/day/5)     | :star: | :star: | :white_check_mark: |
 | 06  | [Obscured Airfield](https://adventofcode.com/2026/day/6)    | :star: | :star: | :white_check_mark: |
 | 07  | [Lava Flows](https://adventofcode.com/2026/day/7)           | :star: | :star: | :white_check_mark: |
-| 08  | [?](https://adventofcode.com/2026/day/8)                    |  :x:   |  :x:   |        :x:         |
+| 08  | [Word Pass](https://adventofcode.com/2026/day/8)            | :star: |  :x:   |        :x:         |
 | 09  | [?](https://adventofcode.com/2026/day/9)                    |  :x:   |  :x:   |        :x:         |
 | 10  | [?](https://adventofcode.com/2026/day/10)                   |  :x:   |  :x:   |        :x:         |
 | 11  | [?](https://adventofcode.com/2026/day/11)                   |  :x:   |  :x:   |        :x:         |
