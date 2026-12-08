@@ -8,7 +8,7 @@
 | 04  | [Perilous Pier](https://adventofcode.com/2026/day/4)        | :star: | :star: | :white_check_mark: |
 | 05  | [Rhythmic Factory](https://adventofcode.com/2026/day/5)     | :star: | :star: | :white_check_mark: |
 | 06  | [?](https://adventofcode.com/2026/day/6)                    |  :x:   |  :x:   |        :x:         |
-| 07  | [?](https://adventofcode.com/2026/day/7)                    |  :x:   |  :x:   |        :x:         |
+| 07  | [Lava Flows](https://adventofcode.com/2026/day/7)           |  :x:   |  :x:   |        :x:         |
 | 08  | [?](https://adventofcode.com/2026/day/8)                    |  :x:   |  :x:   |        :x:         |
 | 09  | [?](https://adventofcode.com/2026/day/9)                    |  :x:   |  :x:   |        :x:         |
 | 10  | [?](https://adventofcode.com/2026/day/10)                   |  :x:   |  :x:   |        :x:         |
