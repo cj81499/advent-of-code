@@ -2,6 +2,8 @@ import contextlib
 import enum
 from collections.abc import Mapping
 
+import more_itertools as mi
+
 type Grid = Mapping[complex, Tile]
 
 
@@ -40,8 +42,7 @@ class Tile(enum.StrEnum):
         return self == Tile.DAMAGED or self.must_connect_to_tile_right()
 
 
-def deduce(txt: str) -> str:
-    grid = {complex(x, y): Tile(c) for y, line in enumerate(txt.splitlines()) for x, c in enumerate(line)}
+def deduce(grid: Grid) -> str:
     max_p = max(grid, key=lambda p: (p.real, p.imag))
     changes = {
         complex(0, 0): Tile.CORNER_BELOW_RIGHT,
@@ -50,6 +51,7 @@ def deduce(txt: str) -> str:
         max_p: Tile.CORNER_ABOVE_LEFT,
     }
 
+    grid = dict(grid)
     while changes:
         # apply the changes
         for p, t in changes.items():
@@ -58,72 +60,10 @@ def deduce(txt: str) -> str:
         # get next batch of changes
         new_changes = dict[complex, Tile]()
         for p in grid:
-            val = grid[p]
-            if val == Tile.DAMAGED:
-                above = grid.get(p - 1j, Tile.OBSTRUCTION)
-                below = grid.get(p + 1j, Tile.OBSTRUCTION)
-                left = grid.get(p - 1, Tile.OBSTRUCTION)
-                right = grid.get(p + 1, Tile.OBSTRUCTION)
-
-                must_connect_to = (
-                    above.must_connect_to_tile_below(),
-                    below.must_connect_to_tile_above(),
-                    left.must_connect_to_tile_right(),
-                    right.must_connect_to_tile_left(),
-                )
-                new_tile = {
-                    (True, True, False, False): Tile.VERTICAL,
-                    (True, False, True, False): Tile.CORNER_ABOVE_LEFT,
-                    (True, False, False, True): Tile.CORNER_ABOVE_RIGHT,
-                    (False, True, True, False): Tile.CORNER_BELOW_LEFT,
-                    (False, True, False, True): Tile.CORNER_BELOW_RIGHT,
-                    (False, False, True, True): Tile.HORIZONTAL,
-                }.get(must_connect_to)
-                if new_tile:
-                    new_changes[p] = new_tile
-                else:
-                    cannot_connect_to_above = above in (
-                        Tile.OBSTRUCTION,
-                        Tile.HORIZONTAL,
-                        Tile.CORNER_ABOVE_LEFT,
-                        Tile.CORNER_ABOVE_RIGHT,
-                    )
-                    cannot_connect_to_below = below in (
-                        Tile.OBSTRUCTION,
-                        Tile.HORIZONTAL,
-                        Tile.CORNER_BELOW_LEFT,
-                        Tile.CORNER_BELOW_RIGHT,
-                    )
-
-                    cannot_connect_to_left = left in (
-                        Tile.OBSTRUCTION,
-                        Tile.VERTICAL,
-                        Tile.CORNER_ABOVE_LEFT,
-                        Tile.CORNER_BELOW_LEFT,
-                    )
-                    cannot_connect_to_right = right in (
-                        Tile.OBSTRUCTION,
-                        Tile.VERTICAL,
-                        Tile.CORNER_ABOVE_RIGHT,
-                        Tile.CORNER_BELOW_RIGHT,
-                    )
-
-                    cannot_connect_to = (
-                        cannot_connect_to_above,
-                        cannot_connect_to_below,
-                        cannot_connect_to_left,
-                        cannot_connect_to_right,
-                    )
-                    new_tile = {
-                        (True, True, False, False): Tile.HORIZONTAL,
-                        (True, False, True, False): Tile.CORNER_BELOW_RIGHT,
-                        (True, False, False, True): Tile.CORNER_BELOW_LEFT,
-                        (False, True, True, False): Tile.CORNER_ABOVE_RIGHT,
-                        (False, True, False, True): Tile.CORNER_ABOVE_LEFT,
-                        (False, False, True, True): Tile.VERTICAL,
-                    }.get(cannot_connect_to)
-                    if new_tile:
-                        new_changes[p] = new_tile
+            if grid[p] == Tile.DAMAGED:
+                possible_tiles = get_possible_tiles(grid, p)
+                if len(possible_tiles) == 1:
+                    new_changes[p] = mi.one(possible_tiles)
 
         changes = new_changes
 
@@ -137,8 +77,12 @@ def grid_to_str(grid: Grid) -> str:
     )
 
 
+def txt_to_grid(txt: str) -> Grid:
+    return {complex(x, y): Tile(c) for y, line in enumerate(txt.splitlines()) for x, c in enumerate(line)}
+
+
 def part_1(txt: str) -> int:
-    return calculate_print_time(deduce(txt))
+    return calculate_print_time(deduce(txt_to_grid(txt)))
 
 
 def calculate_print_time(deduced: str) -> int:
@@ -163,17 +107,14 @@ class CouldNotRepairError(ValueError):
     pass
 
 
-def fully_repair(txt: str) -> str:
+def fully_repair(grid: Grid) -> str:
+    # raise NotImplementedError()
     # FIXME: I FULLY forgot about the "single loop" part of the problem while working on this impl.
     # oof.
     # IDEA: add a loop check after calling deduce. If we detect a loop, and the loop does not cover every
     # non-obstruction tile, raise a CouldNotRepairError
-    # IDEA2: throw this whole thing away and try again in terms of Z3 or something...?
-    deduced = deduce(txt)
-
-    # TODO: optimize. avoid repeated conversion to dict/grid and back to str. keep as grid
-    # convert only for print/display purposes
-    grid = {complex(x, y): Tile(c) for y, line in enumerate(deduced.splitlines()) for x, c in enumerate(line)}
+    # IDEA2: throw this whole thing away and try again somehow
+    deduced = deduce(grid)
 
     # find the first damaged tile.
     p = next((p for p, t in grid.items() if t == Tile.DAMAGED), None)
@@ -182,21 +123,16 @@ def fully_repair(txt: str) -> str:
     if p is None:
         return deduced
 
-    # compute what could replace the damaged tile
-    could_be = get_possible_tiles(grid, p)
-
-    # for each possible value that could be there, set it to that value and attempt to fully repair it
-    for t in could_be:
+    grid = dict(grid)
+    # for each possible value that could be there, set it to that value and attempt to fully repair
+    for t in get_possible_tiles(grid, p):
         grid[p] = t
-        new_txt = grid_to_str(grid)
         with contextlib.suppress(CouldNotRepairError):
-            # if we found a working repair, return it!
-            return fully_repair(new_txt)
+            # if we found a working repair, return it
+            return fully_repair(grid)
 
     # none of the repairs we tried worked
     raise CouldNotRepairError
-
-    raise NotImplementedError()
 
 
 def get_possible_tiles(grid: Grid, p: complex) -> set[Tile]:
@@ -205,40 +141,30 @@ def get_possible_tiles(grid: Grid, p: complex) -> set[Tile]:
     left = grid.get(p - 1, Tile.OBSTRUCTION)
     right = grid.get(p + 1, Tile.OBSTRUCTION)
 
-    could_be: set[Tile] = {t for t in Tile if t not in (Tile.OBSTRUCTION, Tile.DAMAGED)}
     must_not_be = {Tile.OBSTRUCTION, Tile.DAMAGED}
     if above.must_connect_to_tile_below():
-        could_be.difference_update((Tile.HORIZONTAL, Tile.CORNER_BELOW_LEFT, Tile.CORNER_BELOW_RIGHT))
         must_not_be |= {Tile.HORIZONTAL, Tile.CORNER_BELOW_LEFT, Tile.CORNER_BELOW_RIGHT}
     if below.must_connect_to_tile_above():
-        could_be.difference_update((Tile.HORIZONTAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_ABOVE_RIGHT))
         must_not_be |= {Tile.HORIZONTAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_ABOVE_RIGHT}
     if left.must_connect_to_tile_right():
-        could_be.difference_update((Tile.VERTICAL, Tile.CORNER_ABOVE_RIGHT, Tile.CORNER_BELOW_RIGHT))
         must_not_be |= {Tile.VERTICAL, Tile.CORNER_ABOVE_RIGHT, Tile.CORNER_BELOW_RIGHT}
     if right.must_connect_to_tile_left():
-        could_be.difference_update((Tile.VERTICAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_BELOW_LEFT))
         must_not_be |= {Tile.VERTICAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_BELOW_LEFT}
 
     if not above.may_connect_with_tile_below():
-        could_be.difference_update((Tile.VERTICAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_ABOVE_RIGHT))
         must_not_be |= {Tile.VERTICAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_ABOVE_RIGHT}
     if not below.may_connect_with_tile_above():
-        could_be.difference_update((Tile.VERTICAL, Tile.CORNER_BELOW_LEFT, Tile.CORNER_BELOW_RIGHT))
         must_not_be |= {Tile.VERTICAL, Tile.CORNER_BELOW_LEFT, Tile.CORNER_BELOW_RIGHT}
     if not left.may_connect_with_tile_right():
-        could_be.difference_update((Tile.HORIZONTAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_BELOW_LEFT))
         must_not_be |= {Tile.HORIZONTAL, Tile.CORNER_ABOVE_LEFT, Tile.CORNER_BELOW_LEFT}
     if not right.may_connect_with_tile_left():
-        could_be.difference_update((Tile.HORIZONTAL, Tile.CORNER_ABOVE_RIGHT, Tile.CORNER_BELOW_RIGHT))
         must_not_be |= {Tile.HORIZONTAL, Tile.CORNER_ABOVE_RIGHT, Tile.CORNER_BELOW_RIGHT}
-    return set(Tile) - must_not_be
 
-    return could_be
+    return set(Tile) - must_not_be
 
 
 def part_2(txt: str) -> int:
-    return calculate_print_time(fully_repair(txt))
+    return calculate_print_time(fully_repair(txt_to_grid(txt)))
 
 
 if __name__ == "__main__":

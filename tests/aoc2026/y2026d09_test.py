@@ -83,7 +83,7 @@ LJLJL----J
     ],
 )
 def test_deduce(given: str, expected: str) -> None:
-    deduced = d.deduce(given)
+    deduced = d.deduce(d.txt_to_grid(given))
     print(deduced)
     assert deduced == expected
 
@@ -107,8 +107,10 @@ def test_part_1(given: str, expected: int) -> None:
     ],
 )
 def test_fully_repair(given: str, expected: str) -> None:
-    repaired = d.fully_repair(given)
+    repaired = d.fully_repair(d.txt_to_grid(given))
     print(repaired)
+    print("========================")
+    print(expected)
     assert repaired == expected
 
 
