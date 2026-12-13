@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "advent-of-code-data"
-version = "2.2.0"
+version = "2.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aocd-example-parser" },
@@ -17,9 +17,9 @@ dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/bb/629bac90178b949420be5945d05b439ce5bd15f22c1b17b3de53e1cdaebc/advent_of_code_data-2.2.0.tar.gz", hash = "sha256:5116fec76f849671ff504a3c45f5b4e12b7a348527267abecefb9d35b954150c", size = 48040, upload-time = "2026-01-19T05:27:58.575Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/bc/eea335f66a55ac2a65221a30ae77f51a7d1a755af72f86fa035b59456820/advent_of_code_data-2.2.1.tar.gz", hash = "sha256:8e1b1139bc38be04496ed0c5e528da7d5b0f5c44b627990547baa242eb000f49", size = 48912, upload-time = "2026-11-30T06:43:29.558Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/a0/31dd15dcdd9b6dd14f57eceedc8187abce2de8de29f01572b9d0b3d08fd8/advent_of_code_data-2.2.0-py3-none-any.whl", hash = "sha256:01c2e7ad422deeb112f8efa2bfe4c4473b2645d429235b8b317fe4c12677119d", size = 39708, upload-time = "2026-01-19T05:27:57.238Z" },
+    { url = "https://files.pythonhosted.org/packages/65/51/00c8b102fc9837e5b217b776f8861e91c08e3168a842f32b96c65099f23c/advent_of_code_data-2.2.1-py3-none-any.whl", hash = "sha256:129659992c4befeb3a48095aaacf0bf852be18b1eb5096f5319e353bbde75c5d", size = 39804, upload-time = "2026-11-30T06:43:28.426Z" },
 ]
 
 [[package]]
