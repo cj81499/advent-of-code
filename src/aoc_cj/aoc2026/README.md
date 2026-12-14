@@ -10,7 +10,7 @@
 | 06  | [?](https://adventofcode.com/2026/day/6)                    |  :x:   |  :x:   |        :x:         |
 | 07  | [Lava Flows](https://adventofcode.com/2026/day/7)           |  :x:   |  :x:   |        :x:         |
 | 08  | [?](https://adventofcode.com/2026/day/8)                    |  :x:   |  :x:   |        :x:         |
-| 09  | [?](https://adventofcode.com/2026/day/9)                    |  :x:   |  :x:   |        :x:         |
+| 09  | [Peaceful Parlor](https://adventofcode.com/2026/day/9)      | :star: |  :x:   | :white_check_mark: |
 | 10  | [?](https://adventofcode.com/2026/day/10)                   |  :x:   |  :x:   |        :x:         |
 | 11  | [?](https://adventofcode.com/2026/day/11)                   |  :x:   |  :x:   |        :x:         |
 | 12  | [?](https://adventofcode.com/2026/day/12)                   |  :x:   |  :x:   |        :x:         |
