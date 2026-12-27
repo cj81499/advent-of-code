@@ -1,6 +1,3 @@
-import contextlib
-
-
 def part_1(txt: str) -> str:
     seed, start, length = txt.splitlines()
     seed = seed.removeprefix("Seed: ")
@@ -25,26 +22,13 @@ def part_2(txt: str) -> str:
     start += 100000000000000
 
     def char_at(idx: int) -> str:
-        with contextlib.suppress(IndexError):
-            return seed[idx]
+        while idx > len(seed):
+            idx -= len(seed)
+            c = round((2 * idx) ** 0.5)
+            idx = c * (c + 1) // 2 - idx + c
+        return seed[idx - 1]
 
-        total_length = len(seed)
-        chunk_size = 1
-        while total_length + chunk_size <= idx:
-            total_length += chunk_size
-            chunk_size += 1
-
-        # chunk 1's values are @ indices: (0)
-        # chunk 2's values are @ indices (2, 1)
-        # chunk 3's values are @ indices (6, 5, 6, 3)
-        # chunk 4's values are @ indices (8, 7, 6, 5, 4)
-        # ...
-        # chunk N's values are @ indices (2*N, 2*N - 1, ..., N+1, N)
-        idx_within_chunk = idx - total_length
-        end_of_chunk_idx = 2 * (chunk_size - 1)
-        return char_at(end_of_chunk_idx - idx_within_chunk)
-
-    return "".join(char_at(n) for n in range(start - 1, start - 1 + length))
+    return "".join(char_at(start + n) for n in range(length))
 
 
 if __name__ == "__main__":
